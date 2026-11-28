@@ -8,10 +8,12 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
@@ -36,6 +38,10 @@ public class Orden extends BaseEntity{
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinColumn(name = "orden_id")
 	private List<DetalleOrden> detalles = new ArrayList<>();
+	
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "usuario_id")
+	private UserEntity usuario;
 	
 	public Orden() {
 		
@@ -96,7 +102,19 @@ public class Orden extends BaseEntity{
     }
 	
 	public void calcularTotal() {
-		this.total = detalles.stream().map(DetalleOrden::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+	    this.total = detalles.stream()
+	            .map(d -> d.getSubtotal() != null ? d.getSubtotal() : BigDecimal.ZERO)
+	            .reduce(BigDecimal.ZERO, BigDecimal::add);
 	}
+
+	public UserEntity getUsuario() {
+		return usuario;
+	}
+
+	public void setUsuario(UserEntity usuario) {
+		this.usuario = usuario;
+	}
+	
+	
 	
 }

@@ -22,22 +22,25 @@ public class DetalleOrden {
     @Column(name = "CANTIDAD")
     private Integer cantidad;
     
-    @Column(name = "PRECIO_UNITARIO", precision = 19, scale = 2)
+    @Column(name = "PRECIO_UNITARIO", precision = 19, scale = 2,nullable=true)
     private BigDecimal precioUnitario;
     
-    @Column(name = "SUBTOTAL", precision = 19, scale = 2)
+    @Column(name = "SUBTOTAL", precision = 19, scale = 2, nullable=true)
     private BigDecimal subtotal;
     
     public DetalleOrden() {
     	
     }
-
+    
     public DetalleOrden(Libro libro, Integer cantidad) {
         this.libro = libro;
         this.cantidad = cantidad;
-        this.precioUnitario = libro.getPrecio(); // Asumiendo que Libro tiene un campo precio
-        this.subtotal = this.precioUnitario.multiply(BigDecimal.valueOf(cantidad));
+        this.precioUnitario = (libro != null && libro.getPrecio() != null)
+                ? libro.getPrecio()
+                : BigDecimal.ZERO;
+        this.subtotal = this.precioUnitario.multiply(BigDecimal.valueOf(cantidad != null ? cantidad : 0));
     }
+
 
 	public Long getId() {
 		return id;

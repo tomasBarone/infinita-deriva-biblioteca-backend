@@ -102,6 +102,12 @@ public class UserEntity {
     public void setEmail(String email) {
         this.email = email;
     }
+
+	@Override
+	public String toString() {
+		return "UserEntity [id=" + id + ", username=" + username + ", password=" + password + ", email=" + email
+				+ ", roles=" + roles + "]";
+	}
 	
  
  

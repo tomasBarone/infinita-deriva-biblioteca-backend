@@ -3,42 +3,83 @@ package com.libreria.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.libreria.dto.DetalleOrdenRequest;
-import com.libreria.model.DetalleOrden;
+import com.libreria.dto.OrdenResponseDTO;
+import com.libreria.dto.UserRequestDTO;
+import com.libreria.dto.UserResponseDTO;
 import com.libreria.model.Orden;
+import com.libreria.model.UserEntity;
 import com.libreria.service.OrdenService;
 
 @RestController
 @RequestMapping("/api/ordenes")
 public class OrdenController {
-	
-	private final OrdenService ordenService;
 
-	public OrdenController(OrdenService ordenService) {
-		super();
-		this.ordenService = ordenService;
-	}
-	
-	
-	/**
-	 * Endpoint para procesar una nueva compra.
-	 * Recibe una lista de libros y cantidades (DTOs) desde el cliente.
-	 */
-	@PostMapping
-	public ResponseEntity<Orden> crearOrden(@RequestBody List<DetalleOrdenRequest> items, @RequestHeader(value = "X-User-Email", defaultValue = "tu.email.real@gmail.com") String email){
-		// Delega la lógica de negocio al servicio y retorna la orden creada
-		
-		System.out.println(email);
-		Orden nuevaOrden = ordenService.crearOrden(items, email);
+    private final OrdenService ordenService;
+
+    public OrdenController(OrdenService ordenService) {
+        this.ordenService = ordenService;
+    }
+    
+    
+    @GetMapping("/todas")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<OrdenResponseDTO>> todasLasOrdenes(){
+    	
+    	return ResponseEntity.ok(ordenService.listarTodas());
+    	
+    }
+    
+    
+   
+    @GetMapping("/ordenes-usuario")
+    public ResponseEntity<List<OrdenResponseDTO>> obtenerOrdenesUsuario(Authentication authentication) {
+    	
+    	String identificadorUsuario = authentication.getName();
+  
+    	List<OrdenResponseDTO> ordenes = ordenService.listarPorUsuario(identificadorUsuario);
+    	
+    	return ResponseEntity.ok(ordenes);
+
+    }
+    
+
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Orden> crearOrden(@RequestBody List<DetalleOrdenRequest> items,Authentication authentication) {
+        String identificadorUsuario = authentication.getName();
+        Orden nuevaOrden = ordenService.crearSolicitud(items, identificadorUsuario);
         return ResponseEntity.ok(nuevaOrden);
-		
-	}
-	
+    }
 
+    
+    
+    
+    @PatchMapping("/{id}/aprobar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<OrdenResponseDTO> aprobarSolicitud(@PathVariable Long id,Authentication authentication) {
+        String identificadorUsuario = authentication.getName();
+        return ResponseEntity.ok(ordenService.aprobarSolicitud(id, identificadorUsuario));
+    }
+    
+    
+    
+    
+    @PatchMapping("/{id}/rechazar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<OrdenResponseDTO> rechazarSolicitud(@PathVariable Long id,Authentication authentication) {
+        String identificadorUsuario = authentication.getName();
+        return ResponseEntity.ok(ordenService.rechazarOrden(id, identificadorUsuario));
+    }
+    
 }

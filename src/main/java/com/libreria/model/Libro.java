@@ -51,7 +51,7 @@ public class Libro  extends BaseEntity{
 	@Column(name = "ANIO_PUBLICACION")
 	private int anioPublicacion;
 	
-	@Column(name = "PRECIO")
+	@Column(name = "PRECIO",nullable=true)
     private BigDecimal precio;
 	
 	@Version 
