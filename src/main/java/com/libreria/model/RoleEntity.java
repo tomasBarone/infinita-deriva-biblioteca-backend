@@ -37,6 +37,12 @@ public class RoleEntity {
 	public RoleEnum getRoleName() { return roleName; }
 	
 	public void setRoleName(RoleEnum roleName) { this.roleName = roleName; }
+
+
+	@Override
+	public String toString() {
+		return "RoleEntity [id=" + id + ", roleName=" + roleName + "]";
+	}
 	
 	
 	

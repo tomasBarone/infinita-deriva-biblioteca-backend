@@ -55,7 +55,6 @@ public class OrdenController {
     
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Orden> crearOrden(@RequestBody List<DetalleOrdenRequest> items,Authentication authentication) {
         String identificadorUsuario = authentication.getName();
         Orden nuevaOrden = ordenService.crearSolicitud(items, identificadorUsuario);

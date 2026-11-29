@@ -1,0 +1,34 @@
+package com.libreria.controller;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.libreria.dto.UserResponseDTO;
+import com.libreria.service.UserService;
+
+@Controller
+@RequestMapping("/api/usuarios")
+public class UserController {
+	
+	private final UserService userService;
+	
+	public UserController(UserService userService) {
+		this.userService = userService;
+	}
+	
+	
+	@GetMapping("/all")
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<List<UserResponseDTO>> listarUsuarios(){
+		
+		List<UserResponseDTO> usuarios = userService.usuarios();
+		
+		return ResponseEntity.ok(usuarios);
+	}
+
+}

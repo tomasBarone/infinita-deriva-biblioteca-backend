@@ -92,14 +92,14 @@ public class AuthService {
         
         // 5. Mapeo a DTO de salida (incluyendo roles mapeados a String)
         Set<String> rolesString = savedUser.getRoles().stream()
-                .map(role -> role.getRoleName().name()) // o role.getRoleName().toString()
+                .map(role -> role.getRoleName().name()) 
                 .collect(Collectors.toSet());
 
         UserResponseDTO response = new UserResponseDTO();
         response.setId(savedUser.getId());
         response.setUsername(savedUser.getUsername());
         response.setEmail(savedUser.getEmail());
-        response.setRoles(rolesString); // 👈 CORREGIDO: Mapeo de roles agregado
+        response.setRoles(rolesString); 
         
         return response;
     }
