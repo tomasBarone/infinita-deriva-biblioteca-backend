@@ -51,7 +51,7 @@ public class OrdenService {
         for (DetalleOrdenRequest item : items) {
             if (ordenRepository.existeOrdenActivaParaLibro(usuario.getId(), item.getLibroId(), estadosActivos)) {
                 throw new IllegalStateException(
-                        "Ya tenés una solicitud o reserva activa para el libro con ID: " + item.getLibroId());
+                        "Ya tenés una solicitud o reserva activa para esta obra");
             }
         }
         

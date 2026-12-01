@@ -35,6 +35,16 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
+    
+ // 2b. Conflictos de Estado / Reglas de Negocio (e.g. reserva duplicada, sin stock) -> 409 CONFLICT
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorDetalles> handleIllegalState(IllegalStateException ex) {
+        ErrorDetalles error = new ErrorDetalles(
+            ex.getMessage(),
+            HttpStatus.CONFLICT.value()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
 
     // 3. Fallos de Unicidad en la Base de Datos (Constraint Unique Violation) -> 400 BAD REQUEST
     @ExceptionHandler(DataIntegrityViolationException.class)
