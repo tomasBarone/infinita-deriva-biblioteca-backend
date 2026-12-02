@@ -2,6 +2,9 @@ package com.libreria.controller;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.libreria.dto.DetalleOrdenRequest;
@@ -34,26 +38,30 @@ public class OrdenController {
     
     @GetMapping("/todas")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<OrdenResponseDTO>> todasLasOrdenes(){
-    	
-    	return ResponseEntity.ok(ordenService.listarTodas());
-    	
+    public ResponseEntity<Page<OrdenResponseDTO>> todasLasOrdenes(@RequestParam(required = false) String estado,@PageableDefault(size = 10) Pageable pageable) {
+
+        return ResponseEntity.ok(ordenService.listarTodas(estado, pageable));
     }
+
     
     
-   
+    
     @GetMapping("/ordenes-usuario")
-    public ResponseEntity<List<OrdenResponseDTO>> obtenerOrdenesUsuario(Authentication authentication) {
-    	
-    	String identificadorUsuario = authentication.getName();
-  
-    	List<OrdenResponseDTO> ordenes = ordenService.listarPorUsuario(identificadorUsuario);
-    	
-    	return ResponseEntity.ok(ordenes);
+    public ResponseEntity<Page<OrdenResponseDTO>> obtenerOrdenesUsuario( Authentication authentication,@PageableDefault(size = 10) Pageable pageable) {
 
+        String identificadorUsuario = authentication.getName();
+        return ResponseEntity.ok(ordenService.listarPorUsuario(identificadorUsuario, pageable));
     }
-    
 
+    @GetMapping("/pendientes/count")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Long> contarPendientes() {
+        return ResponseEntity.ok(ordenService.contarPendientes());
+    }
+
+    
+    
+    
     @PostMapping
     public ResponseEntity<Orden> crearOrden(@RequestBody List<DetalleOrdenRequest> items,Authentication authentication) {
         String identificadorUsuario = authentication.getName();

@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -156,69 +159,48 @@ public class OrdenService {
     
     
     
-    
-    
-    
-    
+ 
     
     @Transactional(readOnly = true)
-    public List<OrdenResponseDTO> listarPorUsuario( String identificadorUsuario) {
+    public Page<OrdenResponseDTO> listarTodas(String estado, Pageable pageable) {
+        
     	
-    	UserEntity user = userRepository.findByUsername(identificadorUsuario).orElseThrow(() -> new RuntimeException("No se encontro el usuario"));
-    	
-    	List<Orden> ordenesUsuario = ordenRepository.findByUsuarioIdOrderByFechaCreacionDesc(user.getId());
-    	List<OrdenUsuarioProjection> proyecciones = ordenRepository.buscarOrdenesConLibros();
-    	List<OrdenResponseDTO> ordenesUsuarioDTO = new ArrayList<>();
-    	
-    	for (int i = 0; i < ordenesUsuario.size(); i++) {
-            Orden ordenActual = ordenesUsuario.get(i);
+    	String estadoNormalizado = (estado != null && !estado.isBlank() && !"TODAS".equalsIgnoreCase(estado))
+                ? estado.trim().toUpperCase()
+                : null;
 
-            OrdenResponseDTO dto = new OrdenResponseDTO();
-            dto.setId(ordenActual.getId());
-            dto.setEstado(ordenActual.getEstado());
-            dto.setUsuario(ordenActual.getUsuario().getUsername());
-
-            for (OrdenUsuarioProjection p : proyecciones) {
-                if (p.getOrdenId().equals(ordenActual.getId())) {
+        return ordenRepository.buscarOrdenesPaginadas(estadoNormalizado, pageable)
+                .map(p -> {
+                    OrdenResponseDTO dto = new OrdenResponseDTO();
+                    dto.setId(p.getOrdenId());
+                    dto.setEstado(p.getEstado());
                     dto.setLibroId(p.getLibroId());
                     dto.setTituloLibro(p.getTitulo());
-                    break;
-                }
-            }
-
-            ordenesUsuarioDTO.add(dto);
-        }
-
-        return ordenesUsuarioDTO;
+                    dto.setUsuario(p.getUsername());
+                    return dto;
+                });
     }
 
     @Transactional(readOnly = true)
-    public List<OrdenResponseDTO> listarTodas() {
-      
-    	
-    	List<Orden> ordenes = ordenRepository.findAllByOrderByFechaCreacionDesc();
-        List<OrdenUsuarioProjection> proyecciones = ordenRepository.buscarOrdenesConLibros();
-        List<OrdenResponseDTO> ordenesResponse = new ArrayList<>();
+    public Page<OrdenResponseDTO> listarPorUsuario(String identificadorUsuario, Pageable pageable) {
+        UserEntity user = userRepository.findByUsername(identificadorUsuario)
+                .orElseThrow(() -> new RuntimeException("No se encontró el usuario"));
 
-        for (Orden o : ordenes) {
-           
-        	for (OrdenUsuarioProjection p : proyecciones) {
-                
-            	if (p.getOrdenId() != null && p.getOrdenId().equals(o.getId()) && p.getLibroId() != null) {
-                   
-                	OrdenResponseDTO ordenResponse = new OrdenResponseDTO();
-                    ordenResponse.setId(o.getId());
-                    ordenResponse.setEstado(o.getEstado());
-                    ordenResponse.setLibroId(p.getLibroId());
-                    ordenResponse.setTituloLibro(p.getTitulo());
-                    ordenResponse.setUsuario(p.getUsername());
-                    ordenesResponse.add(ordenResponse);
-                    break;
-                }
-             }
-         }
+        return ordenRepository.buscarOrdenesPorUsuarioPaginadas(user.getId(), pageable)
+                .map(p -> {
+                    OrdenResponseDTO dto = new OrdenResponseDTO();
+                    dto.setId(p.getOrdenId());
+                    dto.setEstado(p.getEstado());
+                    dto.setLibroId(p.getLibroId());
+                    dto.setTituloLibro(p.getTitulo());
+                    dto.setUsuario(p.getUsername());
+                    return dto;
+                });
+    }
 
-        return ordenesResponse;
+    @Transactional(readOnly = true)
+    public long contarPendientes() {
+        return ordenRepository.countByEstado("PENDIENTE");
     }
 
     private UserEntity buscarUsuarioPorIdentificador(String identificador) {
