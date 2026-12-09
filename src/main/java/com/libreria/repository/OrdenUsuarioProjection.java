@@ -1,5 +1,7 @@
 package com.libreria.repository;
 
+import java.time.LocalDateTime;
+
 public interface OrdenUsuarioProjection {
 	
 	String getUsername();
@@ -7,5 +9,9 @@ public interface OrdenUsuarioProjection {
     String getEstado();
     String getTitulo();
     Long getLibroId();
+    LocalDateTime getFechaCreacion();
+    LocalDateTime getFechaAprobacion();
+    LocalDateTime getFechaVencimiento();
+    LocalDateTime getFechaDevolucion();
 
 }

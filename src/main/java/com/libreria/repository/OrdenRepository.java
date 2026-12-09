@@ -39,7 +39,11 @@ public interface OrdenRepository extends JpaRepository<Orden, Long> {
                            o.id AS ordenId,
                            o.estado AS estado,
                            l.titulo AS titulo,
-                           l.id AS libroId
+                           l.id AS libroId,
+                           o.fechaCreacion AS fechaCreacion,
+                           o.fechaAprobacion AS fechaAprobacion,
+                           o.fechaVencimiento AS fechaVencimiento,
+                           o.fechaDevolucion AS fechaDevolucion
                     FROM Orden o
                     JOIN o.usuario u
                     JOIN o.detalles d
@@ -64,7 +68,11 @@ public interface OrdenRepository extends JpaRepository<Orden, Long> {
                            o.id AS ordenId,
                            o.estado AS estado,
                            l.titulo AS titulo,
-                           l.id AS libroId
+                           l.id AS libroId,
+                           o.fechaCreacion AS fechaCreacion,
+                           o.fechaAprobacion AS fechaAprobacion,
+                           o.fechaVencimiento AS fechaVencimiento,
+                           o.fechaDevolucion AS fechaDevolucion
                     FROM Orden o
                     JOIN o.usuario u
                     JOIN o.detalles d
@@ -84,4 +92,15 @@ public interface OrdenRepository extends JpaRepository<Orden, Long> {
             Pageable pageable);
 
     long countByEstado(String estado);
+
+    @Query("""
+            SELECT COALESCE(SUM(d.cantidad), 0)
+            FROM Orden o
+            JOIN o.detalles d
+            WHERE o.usuario.id = :usuarioId
+              AND o.estado IN :estadosActivos
+            """)
+    long contarEjemplaresActivosPorUsuario(
+            @Param("usuarioId") Long usuarioId,
+            @Param("estadosActivos") List<String> estadosActivos);
 }

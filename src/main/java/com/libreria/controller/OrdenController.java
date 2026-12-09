@@ -1,6 +1,7 @@
 package com.libreria.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -44,6 +45,10 @@ public class OrdenController {
     }
 
     
+    @GetMapping("/cupo")
+    public ResponseEntity<Map<String,Object>> obtenerCupo(Authentication authentication) {
+        return ResponseEntity.ok(ordenService.obtenerCupoUsuario(authentication.getName()));
+    }
     
     
     @GetMapping("/ordenes-usuario")
@@ -88,5 +93,17 @@ public class OrdenController {
         String identificadorUsuario = authentication.getName();
         return ResponseEntity.ok(ordenService.rechazarOrden(id, identificadorUsuario));
     }
+    
+    
+    @PatchMapping("/{id}/devolver")
+    public ResponseEntity<OrdenResponseDTO> devolverSolicitud( @PathVariable Long id, Authentication authentication) {
+
+     String identificadorUsuario = authentication.getName();
+        boolean esAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        return ResponseEntity.ok(ordenService.devolverSolicitud(id, identificadorUsuario, esAdmin));
+    }
+    
+    
     
 }

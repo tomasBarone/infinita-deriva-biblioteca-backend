@@ -43,6 +43,17 @@ public class Orden extends BaseEntity{
 	@JoinColumn(name = "usuario_id")
 	private UserEntity usuario;
 	
+	@Column(name = "FECHA_APROBACION")
+	private LocalDateTime fechaAprobacion;
+	
+	@Column(name = "FECHA_VENCIMIENTO")
+	private LocalDateTime fechaVencimiento;
+	
+	@Column(name = "FECHA_DEVOLUCION")
+	private LocalDateTime fechaDevolucion;
+	
+	
+	
 	public Orden() {
 		
 	}
@@ -115,6 +126,29 @@ public class Orden extends BaseEntity{
 		this.usuario = usuario;
 	}
 	
+	public LocalDateTime getFechaAprobacion() {
+	    return fechaAprobacion;
+	}
+
+	public void setFechaAprobacion(LocalDateTime fechaAprobacion) {
+	    this.fechaAprobacion = fechaAprobacion;
+	}
+
+	public LocalDateTime getFechaVencimiento() {
+	    return fechaVencimiento;
+	}
+
+	public void setFechaVencimiento(LocalDateTime fechaVencimiento) {
+	    this.fechaVencimiento = fechaVencimiento;
+	}
+
+	public LocalDateTime getFechaDevolucion() {
+	    return fechaDevolucion;
+	}
+
+	public void setFechaDevolucion(LocalDateTime fechaDevolucion) {
+	    this.fechaDevolucion = fechaDevolucion;
+	}
 	
 	
 }
