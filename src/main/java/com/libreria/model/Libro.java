@@ -47,7 +47,7 @@ public class Libro  extends BaseEntity{
 	
 	
 	
-	@Min(value = 1450, message = "El año debe ser posterior a la invencion de la imprenta")
+	@Min(value = -3500, message = "Año de publicación inválido")
 	@Column(name = "ANIO_PUBLICACION")
 	private int anioPublicacion;
 	
