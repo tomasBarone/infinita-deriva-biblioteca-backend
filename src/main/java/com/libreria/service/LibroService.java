@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -99,6 +100,7 @@ public class LibroService {
         libro.setCorriente(corriente);
         libro.setSubgenero(subgenero);
         
+        validarAnioPublicacion(dto.getAnioPublicacion());
         Libro libroGuardado = libroRepository.save(libro);
 		
 		
@@ -119,6 +121,8 @@ public class LibroService {
 
 	    libro.setCorriente(corriente);
 	    libro.setSubgenero(subgenero);
+	    
+	    validarAnioPublicacion(dto.getAnioPublicacion());
 
 	    // B. Procesamos el archivo físico e inyectamos el nombre en la entidad
 	    if (imagen != null && !imagen.isEmpty()) {
@@ -130,7 +134,8 @@ public class LibroService {
 	            throw new RuntimeException("Error al guardar el archivo de la portada", e);
 	        }
 	    }
-
+          
+	   
 	    // C. Guardamos la entidad en la base de datos
 	    Libro libroGuardado = libroRepository.save(libro);
 	    
@@ -425,7 +430,9 @@ public class LibroService {
 	public LibroResponseDTO actualizar(Long id, @Valid LibroDTO nuevoLibro, MultipartFile imagen) {
 	    Libro libro = libroRepository.findById(id)
 	            .orElseThrow(() -> new RuntimeException("No se encontró el libro con id : " + id));
-
+             
+	     
+	    
 	        // 1. Mapea los campos simples (primitivos y Strings)
 	        libroMapper.updateEntityFromDto(nuevoLibro, libro);
 
@@ -443,6 +450,8 @@ public class LibroService {
 	            libro.setCorriente(corriente);
 	        }
 	        
+	        validarAnioPublicacion(nuevoLibro.getAnioPublicacion());
+	        
 	   	 // B. Procesamos el archivo físico e inyectamos el nombre en la entidad
 		    if (imagen != null && !imagen.isEmpty()) {
 		        try {
@@ -454,7 +463,8 @@ public class LibroService {
 		        }
 		    }
 
-
+		    
+             
 	        // 4. Persiste los cambios
 	        Libro libroGuardado = libroRepository.save(libro);
 	        
@@ -462,6 +472,19 @@ public class LibroService {
 	
 		
 		
+	}
+	
+	
+	
+	private void validarAnioPublicacion(int anioPublicacion) {
+	    int anioMinimo = -3500;
+	    int anioActual = LocalDate.now().getYear();
+
+	    if (anioPublicacion < anioMinimo || anioPublicacion > anioActual) {
+	        throw new IllegalArgumentException(
+	            "El año de publicación debe estar entre " + anioMinimo + " y " + anioActual
+	        );
+	    }
 	}
 
 
