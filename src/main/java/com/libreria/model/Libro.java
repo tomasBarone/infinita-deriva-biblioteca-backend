@@ -45,7 +45,11 @@ public class Libro  extends BaseEntity{
 	@Column(name = "imagen_nombre", length = 255)
     private String imagenNombre;
 	
+	@Column(name = "ilustracion_url", nullable = true)
+	private String imagenIlustracion;
 	
+	@Column(name = "ilustracion_epigrafe", nullable = true)
+	private String ilustracionEpigrafe;
 	
 	@Min(value = -3500, message = "Año de publicación inválido")
 	@Column(name = "ANIO_PUBLICACION")
@@ -187,6 +191,27 @@ public class Libro  extends BaseEntity{
 
 	public void setImagenNombre(String imagenNombre) {
 		this.imagenNombre = imagenNombre;
+	}
+	
+	
+	
+	
+	
+
+	public String getImagenIlustracion() {
+		return imagenIlustracion;
+	}
+
+	public void setImagenIlustracion(String imagenIlustracion) {
+		this.imagenIlustracion = imagenIlustracion;
+	}
+
+	public String getIlustracionEpigrafe() {
+		return ilustracionEpigrafe;
+	}
+
+	public void setIlustracionEpigrafe(String ilustracionEpigrafe) {
+		this.ilustracionEpigrafe = ilustracionEpigrafe;
 	}
 
 	@Override

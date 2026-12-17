@@ -75,9 +75,10 @@ public class LibroController {
 	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<LibroResponseDTO> crearLibroConFoto(
 	        @RequestPart("libro") LibroDTO dto,
-	        @RequestPart("imagen") MultipartFile imagen) {
+	        @RequestPart("imagen") MultipartFile imagen,
+	        @RequestPart(value = "imagenIlustracion", required = false) MultipartFile imagenIlustracion) {
 	    
-	    return ResponseEntity.ok(libroService.guardarLibroConImagen(dto, imagen));
+	    return ResponseEntity.ok(libroService.guardarLibroConImagen(dto, imagen, imagenIlustracion));
 	}
 	
 	
@@ -136,11 +137,11 @@ public class LibroController {
 	@PutMapping(value = "/actualizar/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<LibroResponseDTO> updateBookWithPhoto(@PathVariable Long id, @RequestPart("libro") @Valid LibroDTO nuevoLibro,
-			@RequestPart(name="imagen", required = false) MultipartFile imagen){
+			@RequestPart(name="imagen", required = false) MultipartFile imagen,  @RequestPart(value = "imagenIlustracion", required = false) MultipartFile imagenIlustracion){
 		
 		
 		
-		LibroResponseDTO libroActualizado = libroService.actualizar(id, nuevoLibro,imagen);
+		LibroResponseDTO libroActualizado = libroService.actualizar(id, nuevoLibro,imagen,imagenIlustracion);
 		
 	    return ResponseEntity.ok(libroActualizado);
 	}

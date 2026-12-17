@@ -109,7 +109,7 @@ public class LibroService {
 	}
 	
 	
-	public LibroResponseDTO guardarLibroConImagen(LibroDTO dto, MultipartFile imagen) {
+	public LibroResponseDTO guardarLibroConImagen(LibroDTO dto, MultipartFile imagen ,MultipartFile imagenIlustracion) {
 	  
 		// A. Reutilizamos la lógica del Mapper y las relaciones transformando a entidad
 	    Libro libro = libroMapper.toEntity(dto);
@@ -132,6 +132,16 @@ public class LibroService {
 	            libro.setImagenNombre(urlPublicaCloudinary);
 	        } catch (IOException e) {
 	            throw new RuntimeException("Error al guardar el archivo de la portada", e);
+	        }
+	    }
+	    
+	    if (imagenIlustracion != null && !imagenIlustracion.isEmpty()) {
+	        try {
+	         
+	        	String urlCloudinaryIlustracion= cloudinaryService.subirImagen(imagenIlustracion);
+	            libro.setImagenIlustracion(urlCloudinaryIlustracion);
+	        } catch (IOException e) {
+	            throw new RuntimeException("Error al guardar ilustracion", e);
 	        }
 	    }
           
@@ -217,6 +227,8 @@ public class LibroService {
 		libroResponse.setSinopsis(libro.getSinopsis());
 		libroResponse.setImagenUrl(libro.getImagenNombre());	
 		libroResponse.setEjemplares(libro.getEjemplares());
+		libroResponse.setImagenIlustracion(libro.getImagenIlustracion());
+		libroResponse.setIlustracionEpigrafe(libro.getIlustracionEpigrafe());
 		System.out.println("Precio: "+libroResponse);
 		
 		
@@ -427,7 +439,7 @@ public class LibroService {
 	}
 
 
-	public LibroResponseDTO actualizar(Long id, @Valid LibroDTO nuevoLibro, MultipartFile imagen) {
+	public LibroResponseDTO actualizar(Long id, @Valid LibroDTO nuevoLibro, MultipartFile imagen, MultipartFile imagenIlustracion) {
 	    Libro libro = libroRepository.findById(id)
 	            .orElseThrow(() -> new RuntimeException("No se encontró el libro con id : " + id));
              
@@ -463,7 +475,16 @@ public class LibroService {
 		        }
 		    }
 
-		    
+		    if (imagenIlustracion != null && !imagenIlustracion.isEmpty()) {
+		        try {
+		         
+		        	String urlCloudinaryIlustracion= cloudinaryService.subirImagen(imagenIlustracion);
+		            libro.setImagenIlustracion(urlCloudinaryIlustracion);
+		        } catch (IOException e) {
+		            throw new RuntimeException("Error al guardar ilustracion", e);
+		        }
+		    }
+	          
              
 	        // 4. Persiste los cambios
 	        Libro libroGuardado = libroRepository.save(libro);

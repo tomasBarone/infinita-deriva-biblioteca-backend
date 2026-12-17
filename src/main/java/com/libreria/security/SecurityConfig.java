@@ -27,7 +27,7 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Value("${app.cors.allowed-origins:http://localhost:5173,https://biblioteca-frontend-self.vercel.app}")
+    @Value("${app.cors.allowed-origins:http://localhost:5173,https://biblioteca-frontend-self.vercel.app,https://infinita-deriva.vercel.app}")
     private String allowedOrigins;
     
     @Bean

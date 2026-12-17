@@ -37,7 +37,9 @@ public class LibroResponseDTO {
     
     private int ejemplares;
 
+	private String imagenIlustracion;
 	
+	private String ilustracionEpigrafe;
 	
 	public LibroResponseDTO() {
 		
@@ -208,6 +210,30 @@ public class LibroResponseDTO {
 
 	public void setEjemplares(int ejemplares) {
 		this.ejemplares = ejemplares;
+	}
+
+
+
+	public String getImagenIlustracion() {
+		return imagenIlustracion;
+	}
+
+
+
+	public void setImagenIlustracion(String imagenIlustracion) {
+		this.imagenIlustracion = imagenIlustracion;
+	}
+
+
+
+	public String getIlustracionEpigrafe() {
+		return ilustracionEpigrafe;
+	}
+
+
+
+	public void setIlustracionEpigrafe(String ilustracionEpigrafe) {
+		this.ilustracionEpigrafe = ilustracionEpigrafe;
 	}
 	
 	

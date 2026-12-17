@@ -36,6 +36,7 @@ public class LibroDTO {
 	
 	private String sinopsis;
 	
+	private String ilustracionEpigrafe;
 	
 	
 	public LibroDTO() {
@@ -128,6 +129,19 @@ public class LibroDTO {
 
 	public void setSinopsis(String sinopsis) {
 		this.sinopsis = sinopsis;
+	}
+
+	
+	
+	
+	
+	
+	public String getIlustracionEpigrafe() {
+		return ilustracionEpigrafe;
+	}
+
+	public void setIlustracionEpigrafe(String ilustracionEpigrafe) {
+		this.ilustracionEpigrafe = ilustracionEpigrafe;
 	}
 
 	@Override

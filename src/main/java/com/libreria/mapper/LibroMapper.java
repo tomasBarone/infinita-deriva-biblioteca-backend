@@ -26,16 +26,22 @@ public abstract class LibroMapper {
     public abstract void updateEntityFromDto(LibroDTO dto, @MappingTarget Libro entity);
 
     @AfterMapping
-    protected void UrlImagen(Libro libro, @MappingTarget LibroResponseDTO targetDTO) {
+    protected void mapearImagenes(Libro libro, @MappingTarget LibroResponseDTO targetDTO) {
         if (libro.getImagenNombre() != null && !libro.getImagenNombre().isBlank()) {
-            String url = libro.getImagenNombre();
-            
-            // Corregimos por si alguna URL vieja en la base de datos quedó con https:/ sin doble barra
-            if (url.startsWith("https:/") && !url.startsWith("https://")) {
-                url = url.replace("https:/", "https://");
-            }
-            
-            targetDTO.setImagenUrl(url);
+            String urlPortada = normalizarUrl(libro.getImagenNombre());
+            targetDTO.setImagenUrl(urlPortada);
         }
+
+        if (libro.getImagenIlustracion() != null && !libro.getImagenIlustracion().isBlank()) {
+            String urlIlustracion = normalizarUrl(libro.getImagenIlustracion());
+            targetDTO.setImagenIlustracion(urlIlustracion);
+        }
+    }
+
+    private String normalizarUrl(String url) {
+        if (url.startsWith("https:/") && !url.startsWith("https://")) {
+            return url.replaceFirst("^https:/([^/])", "https://$1");
+        }
+        return url;
     }
 }
