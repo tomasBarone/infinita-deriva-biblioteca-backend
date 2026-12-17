@@ -439,6 +439,7 @@ public class LibroService {
 	}
 
 
+	@CacheEvict(value = "libros", key = "#id")
 	public LibroResponseDTO actualizar(Long id, @Valid LibroDTO nuevoLibro, MultipartFile imagen, MultipartFile imagenIlustracion) {
 	    Libro libro = libroRepository.findById(id)
 	            .orElseThrow(() -> new RuntimeException("No se encontró el libro con id : " + id));
