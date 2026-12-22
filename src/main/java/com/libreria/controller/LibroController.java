@@ -177,14 +177,11 @@ public class LibroController {
 	@GetMapping("/filtrar-avanzado")
 	public ResponseEntity<Page<LibroResponseDTO>> filtrarLibros(
 			@RequestParam(required = false) String query,
-			@RequestParam(required = false) Long corrienteId,
-		    @RequestParam(required = false) Long subgeneroId,
 	        @RequestParam(required = false) Integer anioInicio,
 	        @RequestParam(required = false) Integer anioFin,
-	       
-	        @ParameterObject @PageableDefault(size = 12, sort = "titulo") Pageable pageable) {
+	        Pageable pageable) {
 	    
-	    Page<LibroResponseDTO> libros = libroService.filtrarAvanzado( query,corrienteId, subgeneroId,anioInicio, anioFin,pageable);
+	    Page<LibroResponseDTO> libros = libroService.filtrarAvanzado( query,anioInicio, anioFin, pageable);
 	    return ResponseEntity.ok(libros);
 	}
 	

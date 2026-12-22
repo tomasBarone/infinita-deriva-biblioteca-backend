@@ -21,21 +21,10 @@ public interface LibroRepository extends JpaRepository<Libro, Long>{
 	
 	
 	@Query("SELECT l FROM Libro l WHERE " +
-		       "(:query IS NULL OR :query = '' OR (" +
-		       "  LOWER(l.titulo) LIKE LOWER(CONCAT('%', :query, '%')) " +
-		       "  OR LOWER(l.autor) LIKE LOWER(CONCAT('%', :query, '%'))" +
-		       ")) AND " +
-		       "(:corrienteId IS NULL OR l.corriente.id = :corrienteId) AND " +
-		       "(:subgeneroId IS NULL OR l.subgenero.id = :subgeneroId) AND " +
+	           "(:query IS NULL OR LOWER(l.titulo) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(l.autor) LIKE LOWER(CONCAT('%', :query, '%'))) AND " +
 		       "(:inicio IS NULL OR l.anioPublicacion >= :inicio) AND " +
 		       "(:fin IS NULL OR l.anioPublicacion <= :fin)")
-		Page<Libro> filtrarLibrosPro(
-		        @Param("query") String query,
-		        @Param("corrienteId") Long corrienteId,
-		        @Param("subgeneroId") Long subgeneroId,
-		        @Param("inicio") Integer inicio,
-		        @Param("fin") Integer fin,
-		        Pageable pageable);
+		Page<Libro> filtrarLibrosPro(@Param("query") String query, @Param("inicio") Integer inicio, @Param("fin") Integer fin, Pageable pageable);
 	
 	List<Libro> findByCorrienteId(Long movimientoId);
 	
