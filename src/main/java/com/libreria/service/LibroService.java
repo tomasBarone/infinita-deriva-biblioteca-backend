@@ -384,8 +384,8 @@ public class LibroService {
 
 
 	
-	public Page<LibroResponseDTO> filtrarAvanzado(String query, Integer inicio, Integer fin, Pageable pageable) {
-	    return libroRepository.filtrarLibrosPro(query, inicio, fin, pageable)  
+	public Page<LibroResponseDTO> filtrarAvanzado(String query, Long corrienteId, Long subgeneroId,Integer inicio, Integer fin, Pageable pageable) {
+	    return libroRepository.filtrarLibrosPro(query,corrienteId,subgeneroId, inicio, fin, pageable)  
 	            .map(libro -> {
 	            	
 	            	LibroResponseDTO dto = libroMapper.toResponseDTO(libro);
