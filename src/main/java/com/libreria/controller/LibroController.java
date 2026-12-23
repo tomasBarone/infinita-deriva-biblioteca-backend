@@ -5,7 +5,9 @@ import java.util.List;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -90,6 +92,8 @@ public class LibroController {
 		
 		
 	}
+	
+	
 	
 	
 	
@@ -188,11 +192,14 @@ public class LibroController {
 	
 	
 	@GetMapping("/movimiento/{movimientoId}")
-	public ResponseEntity<List<LibroResponseDTO>> listarPorMovimiento(@PathVariable Long movimientoId) {
-	    List<LibroResponseDTO> libros = libroService.buscarPorMovimiento(movimientoId);
+	public ResponseEntity<Page<LibroResponseDTO>> listarPorMovimiento(@PathVariable Long movimientoId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+	    
+		int safeSize = Math.min(Math.max(size, 1), 50);
+	   
+		Pageable pageable = PageRequest.of(Math.max(page, 0), safeSize, Sort.by("id").ascending());
+	    Page<LibroResponseDTO> libros = libroService.buscarPorMovimiento(movimientoId, pageable);
 	    return ResponseEntity.ok(libros);
 	}
-	
 	
 	
 

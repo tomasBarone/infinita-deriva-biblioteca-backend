@@ -32,4 +32,6 @@ public interface LibroRepository extends JpaRepository<Libro, Long>{
     @Query("SELECT l FROM Libro l WHERE LOWER(l.titulo) LIKE LOWER(CONCAT('%', :query, '%')) " +
            "OR LOWER(l.autor) LIKE LOWER(CONCAT('%', :query, '%'))")
     List<Libro> buscarPorTituloOAutor(@Param("query") String query);
+    
+    Page<Libro> findByCorrienteId(Long movimientoId, Pageable pageable);
 }

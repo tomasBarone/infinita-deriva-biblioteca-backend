@@ -21,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.libreria.model.CorrienteLiteraria;
 import com.libreria.model.Libro;
@@ -30,7 +31,7 @@ import com.libreria.repository.LibroRepository;
 import com.libreria.repository.SubgeneroRepository;
 
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
+
 import jakarta.validation.Valid;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
@@ -424,20 +425,16 @@ public class LibroService {
 
 
 
-	public List<LibroResponseDTO> buscarPorMovimiento(Long movimientoId) {
+	@Transactional(readOnly = true)
+	public Page<LibroResponseDTO> buscarPorMovimiento(Long movimientoId, Pageable pageable) {
 	    if (!corrienteRepo.existsById(movimientoId)) {
 	        throw new RuntimeException("Error: El movimiento literario no existe");
 	    }
 
-	    // Buscamos las entidades reales en la base de datos
-	    List<Libro> librosEntidad = libroRepository.findByCorrienteId(movimientoId);
+	    Page<Libro> librosEntidad = libroRepository.findByCorrienteId(movimientoId, pageable);
 
-	    //  mapeamos a DTO para limpiar las referencias circulares y proteger la arquitectura
-	    return librosEntidad.stream()
-	            .map(libroMapper::toResponseDTO)
-	            .toList();
+	    return librosEntidad.map(libroMapper::toResponseDTO);
 	}
-
 
 	@CacheEvict(value = "libros", key = "#id")
 	public LibroResponseDTO actualizar(Long id, @Valid LibroDTO nuevoLibro, MultipartFile imagen, MultipartFile imagenIlustracion) {
