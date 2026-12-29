@@ -16,12 +16,11 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.libreria.dto.LibroResponseDTO;
-import com.libreria.exception.GlobalExceptionHandler;
-
-import com.libreria.model.Libro;
-import com.libreria.repository.LibroRepository;
-import com.libreria.service.LibroService;
+import com.infinitaderiva.dto.LibroResponseDTO;
+import com.infinitaderiva.exception.GlobalExceptionHandler;
+import com.infinitaderiva.model.Libro;
+import com.infinitaderiva.repository.LibroRepository;
+import com.infinitaderiva.service.LibroService;
 
 @ExtendWith(MockitoExtension.class) // Habilita el uso de Mocks
 class LibroServiceTest {
