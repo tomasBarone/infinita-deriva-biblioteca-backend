@@ -1,4 +1,4 @@
-package com.libreria.biblioteca_api;
+package com.infinitaderiva.test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -13,58 +13,43 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.infinitaderiva.dto.LibroResponseDTO;
-import com.infinitaderiva.exception.GlobalExceptionHandler;
 import com.infinitaderiva.model.Libro;
 import com.infinitaderiva.repository.LibroRepository;
 import com.infinitaderiva.service.LibroService;
 
-@ExtendWith(MockitoExtension.class) // Habilita el uso de Mocks
+@ExtendWith(MockitoExtension.class)
 class LibroServiceTest {
 
     @Mock
-    private LibroRepository libroRepository; // Simulamos el repositorio
+    private LibroRepository libroRepository;
 
     @InjectMocks
-    private LibroService libroService; // Spring inyecta el simulador aquí
+    private LibroService libroService;
 
     @Test
     void cuandoObtenerPorId_siExiste_debeRetornarLibroDTO() {
-   
-       
-
-      
         Libro libroFalso = new Libro();
         libroFalso.setId(1L);
         libroFalso.setTitulo("Test Book");
-        
 
-        // Configuramos el Mockito
         when(libroRepository.findById(1L)).thenReturn(Optional.of(libroFalso));
 
-        // 2. ACT
         LibroResponseDTO resultado = libroService.obtenerPorId(1L);
 
-        // 3. ASSERT
         assertNotNull(resultado);
-        
+        assertEquals("Test Book", resultado.getTitulo());
+        verify(libroRepository, times(1)).findById(1L);
     }
-    
+
     @Test
     void cuandoObtenerPorId_siNoExiste_debeLanzarExcepcion() {
-        // 1. ARRANGE
-        // Simulamos que el repo devuelve un Optional VACÍO
         when(libroRepository.findById(999L)).thenReturn(Optional.empty());
 
-        // 2. ACT & ASSERT (En JUnit 5 se puede hacer todo junto)
-        assertThrows(RuntimeException.class, () -> {
-            libroService.obtenerPorId(999L);
-        });
-        
-        // Verificamos que nunca se intentó mapear nada porque falló antes
+        assertThrows(RuntimeException.class, () -> libroService.obtenerPorId(999L));
+
         verify(libroRepository, times(1)).findById(999L);
     }
 }
